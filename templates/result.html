@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultado — Balanceo RPW</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+  <h1>Resultado del Balanceo</h1>
+  <p class="subtitle">Algoritmo RPW — TC = <strong>{{ tc }} h</strong></p>
+
+  <!-- Resumen ejecutivo -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <span class="summary-label">Estaciones</span>
+      <span class="summary-value">{{ n_stations }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Tiempo total tareas</span>
+      <span class="summary-value">{{ total_time }} h</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Tiempo ocioso total</span>
+      <span class="summary-value">{{ total_idle }} h</span>
+    </div>
+    <div class="summary-card {% if efficiency >= 80 %}good{% elif efficiency >= 60 %}mid{% else %}bad{% endif %}">
+      <span class="summary-label">Eficiencia</span>
+      <span class="summary-value">{{ efficiency }}%</span>
+    </div>
+  </div>
+
+  <!-- Tabla RPW -->
+  <section class="card">
+    <h2>Pesos Posicionales (RPW)</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Etiqueta</th>
+            <th>Tarea</th>
+            <th>Tiempo (h)</th>
+            <th>Predecesores</th>
+            <th>RPW</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in ranked %}
+          <tr>
+            <td class="center">{{ task_names[task] }}</td>
+            <td class="center">{{ task }}</td>
+            <td class="center">{{ times[task] }}</td>
+            <td class="center">
+              {% if predecessors[task] %}
+                {{ predecessors[task] | join(', ') }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td class="center rpw-val">{{ "%.4f"|format(rpw[task]) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tabla de asignación -->
+  <section class="card">
+    <h2>Asignación de Tareas a Estaciones</h2>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Estación</th>
+            <th>Tareas asignadas</th>
+            <th>Etiquetas</th>
+            <th>Tiempo estación (h)</th>
+            <th>TC (h)</th>
+            <th>Tiempo ocioso (h)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in stations %}
+          <tr>
+            <td class="center"><strong>E{{ s.number }}</strong></td>
+            <td class="center">{{ s.tasks | join(', ') }}</td>
+            <td class="center">
+              {% for t in s.tasks %}{{ task_names[t] }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </td>
+            <td class="center">{{ s.time }}</td>
+            <td class="center">{{ tc }}</td>
+            <td class="center idle-val">{{ s.idle }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="right"><strong>Totales</strong></td>
+            <td class="center"><strong>{{ total_time }}</strong></td>
+            <td class="center">—</td>
+            <td class="center"><strong>{{ total_idle }}</strong></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  {% if infeasible %}
+  <div class="alert">
+    Las siguientes tareas no pudieron asignarse (su tiempo supera el TC o hay un ciclo en las precedencias):
+    {{ infeasible | join(', ') }}
+  </div>
+  {% endif %}
+
+  <div class="actions">
+    <a href="/" class="btn-primary">Nueva corrida</a>
+  </div>
+</div>
+
+</body>
+</html>

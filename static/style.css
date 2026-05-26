@@ -1,0 +1,176 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+  padding: 24px 16px 48px;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #0f3460;
+  margin-bottom: 4px;
+}
+
+h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0f3460;
+  margin-bottom: 14px;
+}
+
+.subtitle {
+  color: #555;
+  margin-bottom: 28px;
+  font-size: 0.95rem;
+}
+
+/* Cards */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+
+/* Alert */
+.alert {
+  background: #fff3cd;
+  border-left: 4px solid #e0a800;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+/* Hints */
+.hint { font-size: 0.85rem; color: #666; margin-bottom: 14px; line-height: 1.5; }
+.hint-inline { font-size: 0.75rem; color: #888; font-weight: 400; }
+
+/* TC row */
+.tc-row { display: flex; align-items: center; gap: 12px; }
+.tc-row label { font-weight: 500; white-space: nowrap; }
+.tc-row input {
+  width: 140px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+/* Upload row */
+.upload-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#excel_file {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Status messages */
+.status-msg      { font-size: 0.85rem; margin-top: 8px; }
+.status-msg.ok   { color: #2e7d32; }
+.status-msg.error{ color: #c62828; }
+
+/* Tables */
+.table-wrapper { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+thead tr { background: #0f3460; color: #fff; }
+thead th { padding: 10px 12px; text-align: left; white-space: nowrap; }
+tbody tr:nth-child(even) { background: #f7f9fc; }
+tbody tr:hover { background: #eef2f9; }
+tbody td { padding: 9px 12px; border-bottom: 1px solid #e8eaf0; }
+tfoot td { padding: 10px 12px; background: #f0f4f8; }
+
+.center { text-align: center; }
+.right  { text-align: right; }
+.rpw-val  { font-weight: 600; color: #0f3460; }
+.idle-val { font-weight: 600; color: #c0392b; }
+.task-num { color: #888; font-size: 0.8rem; text-align: center; }
+
+/* Inputs inside table */
+.input-label, .input-time, .input-pred {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 5px;
+  font-size: 0.88rem;
+  transition: border-color .15s;
+}
+.input-label:focus, .input-time:focus, .input-pred:focus {
+  outline: none;
+  border-color: #0f3460;
+  box-shadow: 0 0 0 3px rgba(15,52,96,.1);
+}
+.input-time { width: 100px; }
+.input-label{ width: 80px; }
+
+/* Summary grid */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.summary-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.summary-label { font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: .04em; }
+.summary-value { font-size: 1.6rem; font-weight: 700; color: #0f3460; }
+.summary-card.good .summary-value { color: #2e7d32; }
+.summary-card.mid  .summary-value { color: #e65100; }
+.summary-card.bad  .summary-value { color: #c62828; }
+
+/* Buttons */
+.actions { margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+.btn-primary {
+  background: #0f3460;
+  color: #fff;
+  padding: 10px 28px;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background .15s;
+}
+.btn-primary:hover { background: #16213e; }
+
+.btn-secondary {
+  background: #e8eaf0;
+  color: #0f3460;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 7px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn-secondary:hover { background: #d0d6e8; }

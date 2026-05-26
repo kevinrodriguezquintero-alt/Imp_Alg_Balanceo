@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balanceo de Línea — RPW</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+  <h1>Balanceo de Línea</h1>
+  <p class="subtitle">Algoritmo RPW (Ranked Positional Weight)</p>
+
+  {% if error %}
+  <div class="alert">{{ error }}</div>
+  {% endif %}
+
+  <!-- Carga desde Excel -->
+  <section class="card">
+    <h2>Cargar datos desde Excel</h2>
+    <p class="hint">
+      El archivo debe contener las columnas: <strong>Tarea</strong>, <strong>Tiempo</strong>, <strong>Predecesores</strong>.<br>
+      La columna <em>Predecesores</em> acepta números separados por coma (ej: <code>1,2</code>) o vacío si no hay.
+    </p>
+    <div class="upload-row">
+      <input type="file" id="excel_file" accept=".xlsx,.xls">
+      <button type="button" id="btn_upload" class="btn-secondary">Cargar</button>
+    </div>
+    <p id="upload_status" class="status-msg"></p>
+  </section>
+
+  <!-- Formulario principal -->
+  <form method="POST" action="/calculate" id="main_form">
+    <input type="hidden" name="n_tasks" id="n_tasks" value="10">
+
+    <section class="card">
+      <h2>Tiempo de ciclo deseado (TC)</h2>
+      <div class="tc-row">
+        <label for="tc">TC (horas):</label>
+        <input type="number" name="tc" id="tc" step="0.01" min="0.01" required placeholder="ej: 8">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Tareas</h2>
+      <div class="table-wrapper">
+        <table id="tasks_table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Etiqueta</th>
+              <th>Tiempo (hrs)</th>
+              <th>Predecesores <span class="hint-inline">(separados por coma)</span></th>
+            </tr>
+          </thead>
+          <tbody id="task_body">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="btn-primary">Calcular balanceo</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const N = 10;
+  document.getElementById('n_tasks').value = N;
+
+  function buildRows(data) {
+    const tbody = document.getElementById('task_body');
+    tbody.innerHTML = '';
+    for (let i = 1; i <= N; i++) {
+      const d = data && data[i - 1] ? data[i - 1] : {};
+      const label = d.task || i;
+      const time  = d.time  !== undefined ? d.time  : '';
+      const pred  = d.pred  !== undefined ? d.pred  : '';
+      tbody.innerHTML += `
+        <tr>
+          <td class="task-num">${i}</td>
+          <td><input type="text"   name="label_${i}" value="${label}" class="input-label" placeholder="T${i}"></td>
+          <td><input type="number" name="time_${i}"  value="${time}"  class="input-time"  step="0.01" min="0" placeholder="0"></td>
+          <td><input type="text"   name="pred_${i}"  value="${pred}"  class="input-pred"  placeholder="ej: 1,3"></td>
+        </tr>`;
+    }
+  }
+
+  buildRows([]);
+
+  document.getElementById('btn_upload').addEventListener('click', function () {
+    const fileInput = document.getElementById('excel_file');
+    const status    = document.getElementById('upload_status');
+    if (!fileInput.files.length) {
+      status.textContent = 'Seleccione un archivo primero.';
+      status.className   = 'status-msg error';
+      return;
+    }
+    const fd = new FormData();
+    fd.append('excel_file', fileInput.files[0]);
+    status.textContent = 'Cargando…';
+    status.className   = 'status-msg';
+
+    fetch('/upload', { method: 'POST', body: fd })
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) {
+          status.textContent = 'Error: ' + data.error;
+          status.className   = 'status-msg error';
+        } else {
+          buildRows(data.rows);
+          status.textContent = `${data.rows.length} tareas cargadas correctamente.`;
+          status.className   = 'status-msg ok';
+        }
+      })
+      .catch(() => {
+        status.textContent = 'Error al leer el archivo.';
+        status.className   = 'status-msg error';
+      });
+  });
+</script>
+
+</body>
+</html>
